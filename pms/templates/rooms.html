@@ -1,19 +1,66 @@
 {% extends "main.html"%}
 
 {% block content %}
-<h1>Habitaciones del hotel</h1>
-{% for room in rooms%}
-<div class="row card mt-3 mb-3 hover-card bg-tr-250">
-    <div class="col p-3">
-        <div class="">
-            {{room.name}} ({{room.room_type__name}})
+  <h1>Habitaciones del hotel</h1>
+
+  <form method="get" class="mb-3">
+    <input
+        type="text"
+        id="room-filter"
+        name="name"
+        value="{{ search }}"
+        placeholder="Search room by name"
+    >
+    <button type="submit">Search</button>
+    <a href="{% url 'rooms' %}">Clear</a>
+  </form>
+
+  {% for room in rooms%}
+    <div class="row card mt-3 mb-3 hover-card bg-tr-250 room-card"
+    data-room-name="{{ room.name|lower }}">
+        <div class="col p-3">
+            <div class="">
+                {{room.name}} ({{room.room_type__name}})
+            </div>
+            <div>
+                <a href="{% url 'room_details' pk=room.id%}">Ver detalles</a>
+            </div>
+
         </div>
-        <div>
-            <a href="{% url 'room_details' pk=room.id%}">Ver detalles</a>
-        </div>
-        
+
     </div>
-    
-</div>
-{% endfor %}
+  {% endfor %}
+  <p id="no-results-message" style="display: none;">
+    No rooms match the current search.
+  </p>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("room-filter");
+      const roomCards = document.querySelectorAll(".room-card");
+      const noResultsMessage = document.getElementById("no-results-message");
+
+      function filterRooms() {
+        const searchValue = searchInput.value.trim().toLowerCase();
+        let visibleRooms = 0;
+
+        roomCards.forEach(function (card) {
+          const roomName = card.dataset.roomName;
+
+          if (roomName.includes(searchValue)) {
+                    card.style.display = "";
+                    visibleRooms++;
+          } else {
+            card.style.display = "none";
+          }
+        });
+
+        noResultsMessage.style.display = visibleRooms === 0 ? "block" : "none";
+        }
+
+      searchInput.addEventListener("input", filterRooms);
+
+      filterRooms();
+    });
+  </script>
 {% endblock content%}
